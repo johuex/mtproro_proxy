@@ -1,0 +1,4 @@
+.env
+!example.env
+secret.txt
+secret_map.txt

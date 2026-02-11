@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  DockerTag: mtproto_proxy:latest
+  DockerContainer: mtproto_proxy
+  ArchiveName: mtproto_proxy.tar.gz
+
+tasks:
+  run:
+    desc: Run docker container from image
+    cmds:
+      - docker run --rm -d --name {{.DockerContainer}} -v ./secret.txt:/etc/secrets/client_secret:ro {{.DockerTag}}
+
+  build:
+    desc: Build Docker Image (locally)
+    cmds:
+      - docker build --platform linux/amd64 -t {{.DockerTag}} .
+
+  push:
+    desc: Push Docker Image to VPC
+    dotenv: ['.env']
+    cmds:
+      - docker save --platform linux/amd64 {{.DockerTag}} | gzip > {{.ArchiveName}}
+      - scp {{.ArchiveName}} $HOST_USER@$HOST_URL:/tmp/ && rm {{.ArchiveName}}
+      - ssh $HOST_USER@$HOST_URL 'gunzip -c /tmp/{{.ArchiveName}} | docker load && rm /tmp/{{.ArchiveName}} && docker stop {{.DockerContainer}}; docker run --network host -d --rm --name {{.DockerContainer}} -v $SECRET_PATH:/etc/secrets/client_secret {{.DockerTag}}'
+
+  deploy:
+    desc: Build Docker + Push to VPS
+    cmds:
+      - task build
+      - task push
+  
+  refresh_secrets:
+    desc: Copy secret file to VPS and restart container
+    dotenv: ['.env']
+    cmds:
+      - scp ./secret.txt root@164.92.155.179:/root/mtproto_secrets
+      - ssh $HOST_USER@$HOST_URL 'docker restart {{.DockerContainer}}'
+  
+  gen_secret:
+    cmds:
+      - head -c 16 /dev/urandom | xxd -ps >> ./secret_map.txt
+      - echo "don't forget to move to secret.txt file"
