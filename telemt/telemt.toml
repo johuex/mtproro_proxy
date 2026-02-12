@@ -1,0 +1,34 @@
+show_link = ["me", "ngorin", "dandreeva", "mother", "victor"]
+
+[general]
+prefer_ipv6 = false
+fast_mode = true
+use_middle_proxy = false
+
+[general.modes]
+classic = false 
+secure = false 
+tls = true 
+
+[server]
+port = 443
+listen_addr_ipv4 = "0.0.0.0"
+listen_addr_ipv6 = "::"
+
+[censorship]
+tls_domain = "worldclass.ru"
+mask = true
+mask_port = 443
+fake_cert_len = 2048
+
+[access.users]
+me = "06dac6976ef2715b7975ec4ba38b5b2f"
+ngorin = "ac448f185b59debc8fcbee1430c06605"
+dandreeva = "d5f43dc5e5debd19ab06c3328fe25ab8"
+mother = "774385196299f24774444d4c4d90a00e"
+victor = "55e0548741832b5eaee09da966a743d8"
+
+[[upstreams]]
+type = "direct"
+enabled = true
+weight = 10
